@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сравнение распознавания</title>
+<style>
+:root { color-scheme: light dark; --paper: #fbfaf7; --ink: #1f1d1a; --quiet: #6b665e; --line: #ddd8ce; --mark: #ffe08a; --pick: #1d5c4d; }
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #191816; --ink: #ece8e0; --quiet: #a29c91; --line: #3a3732; --mark: #6b5410; --pick: #7fd0ba; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 90rem; margin: 0 auto; padding: 1.5rem 1rem 7rem; }
+h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.15rem; margin: 0; }
+.lead { color: var(--quiet); max-width: 46rem; margin: 0 0 2rem; }
+section { margin-bottom: 3rem; }
+.player { position: sticky; top: 0; z-index: 1; background: var(--paper); padding: .75rem 0;
+  border-bottom: 1px solid var(--line); display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+audio { flex: 1 1 18rem; height: 2.5rem; }
+.variants { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 2rem; }
+article h3 { font-size: 1rem; margin: 1rem 0 .5rem; }
+article label { cursor: pointer; }
+article input { accent-color: var(--pick); width: 1.1rem; height: 1.1rem; vertical-align: -.15rem; }
+article p { font: 1.1rem/1.65 Georgia, "Times New Roman", serif; margin: 0; overflow-wrap: anywhere; }
+article p.timed span { cursor: pointer; }
+mark { background: var(--mark); color: inherit; border-radius: .15rem; }
+footer { position: fixed; inset: auto 0 0; background: var(--paper); border-top: 1px solid var(--line);
+  padding: .9rem 1rem; text-align: center; }
+code { font-size: 1rem; color: var(--pick); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+<h1>%TITLE%</h1>
+<p class="lead">Послушайте отрывок и отметьте лучший вариант. Подсвечены слова, с которыми не согласно
+большинство остальных вариантов. Нажмите на слово, чтобы услышать это место: у части моделей оно
+определяется приблизительно.</p>
+%CLIPS%
+</main>
+<footer id="result" aria-live="polite">Отметьте лучший вариант в каждом отрывке.</footer>
+<script>
+const total = %COUNT%;
+document.addEventListener("click", (event) => {
+  const word = event.target.closest("[data-t]");
+  if (!word) return;
+  const player = word.closest("section").querySelector("audio");
+  player.currentTime = Math.max(0, Number(word.dataset.t) - 1);
+  player.play();
+});
+document.addEventListener("change", () => {
+  const votes = {};
+  const picked = document.querySelectorAll("input:checked");
+  picked.forEach((input) => { votes[input.value] = (votes[input.value] || 0) + 1; });
+  const order = Object.entries(votes).sort((a, b) => b[1] - a[1]);
+  const result = document.getElementById("result");
+  if (picked.length < total) {
+    result.textContent = `Отмечено отрывков: ${picked.length} из ${total}.`;
+  } else if (order.length > 1 && order[0][1] === order[1][1]) {
+    result.textContent = "Голоса разделились поровну. Решите, какой вариант важнее, и выберите его командой polit use.";
+  } else {
+    result.innerHTML = `Лучший вариант — ${order[0][0]}. Чтобы закрепить его, выполните <code>polit use ${order[0][0]}</code>`;
+  }
+});
+</script>
+</body>
+</html>

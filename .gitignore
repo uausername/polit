@@ -1,0 +1,11 @@
+# Аудио, тексты книг, ответы моделей и ключи никогда не попадают в репозиторий.
+/data/
+.env
+.env.*
+
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+dist/
