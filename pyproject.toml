@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "typer>=0.29",
-    "yt-dlp>=2026.12",
+    "yt-dlp[default]>=2026.12",
     "rapidfuzz>=4",
     "pymorphy3>=2.0.6",
     # 2.4.1.1.1641732236 was yanked as broken, so the working release is pinned.
@@ -17,7 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 api = ["elevenlabs>=2.86", "openai>=3.76", "google-genai>=3.12"]
-local = ["onnx-asr[cpu,hub]>=0.13", "faster-whisper>=1.2"]
+local = ["onnx-asr[cpu,hub]>=0.13", "faster-whisper>=1.2", "sherpa-onnx>=2.0"]
 
 [project.scripts]
 polit = "polit.cli:app"

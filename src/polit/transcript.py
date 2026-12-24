@@ -60,3 +60,26 @@ def words_from_text(text: str, start: float | None = None, end: float | None = N
         passed += len(token) + 1
         words.append(Word(token, round(left, 2), round(start + (end - start) * passed / total, 2)))
     return words
+
+
+def words_from_tokens(
+    tokens: list[str], times: list[float], end: float, confidences: list[float] | None = None
+) -> list[Word]:
+    """Слова из кусочков, которыми отвечают открытые модели; пробел перед кусочком начинает слово.
+
+    Времени конца у таких моделей нет, поэтому слово длится до начала следующего.
+    """
+    groups: list[list[int]] = []
+    for i, token in enumerate(tokens):
+        if not groups or token[:1] in (" ", "▁"):
+            groups.append([])
+        groups[-1].append(i)
+    words = []
+    for n, group in enumerate(groups):
+        text = "".join(tokens[i] for i in group).strip(" ▁")
+        if not text:
+            continue
+        stop = times[groups[n + 1][0]] if n + 1 < len(groups) else end
+        sure = min(confidences[i] for i in group) if confidences else None
+        words.append(Word(text, round(times[group[0]], 2), round(stop, 2), sure and round(sure, 4)))
+    return words

@@ -5,7 +5,7 @@ from __future__ import annotations
 import importlib
 import importlib.util
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
@@ -24,11 +24,11 @@ class Spec:
     adapter: str  # модуль внутри polit.asr
     model: str
     licence: str
+    revision: str | None = None  # закреплённая версия весов: без неё результаты не повторить
     usd_per_hour: float | None = None  # None — модель работает на своём компьютере
     env: str | None = None
     package: str = ""
     accepts_terms: bool = False
-    options: dict = field(default_factory=dict)
 
     @property
     def is_cloud(self) -> bool:
@@ -87,10 +87,29 @@ MODELS: dict[str, Spec] = {
             accepts_terms=True,
         ),
         Spec(
+            key="parakeet-uk",
+            title="Parakeet UK v3",
+            adapter="sherpa",
+            model="mapinin/parakeet-tdt-0.6b-v3-uk-fp32-onnx",
+            revision="1bed4fa2a1da951015cc1cbdf60f6ab9e5f32e29",
+            licence="CC BY 4.0",
+            package="sherpa_onnx",
+        ),
+        Spec(
+            key="fastconformer-uk",
+            title="NVIDIA FastConformer uk",
+            adapter="onnx",
+            model="OpenVoiceOS-Model-Exports/stt_ua_fastconformer_hybrid_large_pc_onnx",
+            revision="d7ffacec32e95786d22f3c7417348fa6f5a02c98",
+            licence="CC BY 4.0",
+            package="onnx_asr",
+        ),
+        Spec(
             key="parakeet-v3",
             title="NVIDIA Parakeet TDT 0.6B v3",
             adapter="onnx",
             model="nemo-parakeet-tdt-0.6b-v3",
+            revision="14bad591109f9512ad41f964d38c55b3c5d4a67e",
             licence="CC BY 4.0",
             package="onnx_asr",
         ),
@@ -98,17 +117,9 @@ MODELS: dict[str, Spec] = {
             key="whisper-v3",
             title="Whisper large-v3",
             adapter="whisper",
-            model="large-v3",
+            model="Systran/faster-whisper-large-v3",
+            revision="edaa852ec7e145841d8ffdb056a99866b5f0a478",
             licence="Apache 2.0",
-            package="faster_whisper",
-            accepts_terms=True,
-        ),
-        Spec(
-            key="whisper-turbo",
-            title="Whisper large-v3-turbo",
-            adapter="whisper",
-            model="large-v3-turbo",
-            licence="MIT",
             package="faster_whisper",
             accepts_terms=True,
         ),

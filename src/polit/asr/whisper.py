@@ -16,7 +16,7 @@ class Whisper:
     def __init__(self, spec: Spec) -> None:
         self.spec = spec
         # auto: видеокарта, если есть, и самая быстрая точность, которую она или процессор умеют.
-        self.model = WhisperModel(spec.model, device="auto", compute_type="auto", **spec.options)
+        self.model = WhisperModel(spec.model, revision=spec.revision, device="auto", compute_type="auto")
 
     def transcribe(self, path: Path, language: str, terms: list[str]) -> Transcript:
         started = time.monotonic()

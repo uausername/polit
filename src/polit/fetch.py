@@ -68,6 +68,8 @@ def _from_url(url: str, library: Path) -> Source:
         "quiet": True,
         "no_warnings": True,
         "noprogress": True,
+        # YouTube проверяет скачивающего кодом на JavaScript; без движка часть форматов недоступна.
+        "js_runtimes": {"deno": {}, "node": {}},
     }
     try:
         with yt_dlp.YoutubeDL(options) as loader:
@@ -77,8 +79,8 @@ def _from_url(url: str, library: Path) -> Source:
         reason = re.sub(r"\x1b\[[\d;]*m", "", str(exc))
         if _BLOCKED.search(reason):
             raise PolitError(
-                "Сайт отказал в скачивании. YouTube часто блокирует серверы и облака: запустите polit на "
-                "домашнем компьютере, обновите yt-dlp или передайте уже скачанный аудиофайл."
+                "Сайт не отдал звук. Так бывает на серверах и в облаках: запустите polit на домашнем "
+                "компьютере, обновите yt-dlp или передайте уже скачанный аудиофайл."
             ) from exc
         raise PolitError(f"Не удалось скачать звук: {reason}") from exc
 
